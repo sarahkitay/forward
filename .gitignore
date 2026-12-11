@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+*.log
+# Large source footage: commit only the compressed assets/hero.mp4 / hero.webm
+*.mov
