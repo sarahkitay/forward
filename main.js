@@ -14,19 +14,43 @@ Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1200))]).then(() => {
 });
 
 /* ---------- Background video ---------- */
-// Autoplays muted (HTML attribute). Visitors who ask for reduced motion get the still poster instead,
-// and the video pauses once the hero viewport has scrolled away to save battery.
+// Muted + playsInline must be set as properties for iOS/Android autoplay; HTML attrs alone are flaky.
+// Reduced-motion visitors get the still poster. Video pauses once the hero scrolls away to save battery.
 const video = document.querySelector(".hero-video");
 const hero = document.querySelector(".hero");
 if (video) {
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.setAttribute("muted", "");
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+
+  const tryPlay = () => {
+    if (reduceMotion.matches) return;
+    const play = video.play();
+    if (play && typeof play.catch === "function") play.catch(() => {});
+  };
+
   if (reduceMotion.matches) {
     video.removeAttribute("autoplay");
     video.pause();
   } else {
-    video.play().catch(() => {}); // some browsers need the explicit call even with autoplay
+    tryPlay();
+    video.addEventListener("loadeddata", tryPlay, { once: true });
+    video.addEventListener("canplay", tryPlay, { once: true });
+    // iOS may block until the tab is visible again or the page is interacted with.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) tryPlay();
+    });
+    window.addEventListener("pageshow", tryPlay);
+    const unlock = () => tryPlay();
+    document.addEventListener("touchstart", unlock, { once: true, passive: true });
+    document.addEventListener("click", unlock, { once: true });
+
     if (hero) {
       new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) video.play().catch(() => {});
+        if (entry.isIntersecting) tryPlay();
         else video.pause();
       }).observe(hero);
     }
