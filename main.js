@@ -15,24 +15,26 @@ Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1200))]).then(() => {
 
 /* ---------- Background video ---------- */
 // Autoplays muted (HTML attribute). Visitors who ask for reduced motion get the still poster instead,
-// and the video pauses while scrolled out of view to save battery.
+// and the video pauses once the hero viewport has scrolled away to save battery.
 const video = document.querySelector(".hero-video");
+const hero = document.querySelector(".hero");
 if (video) {
   if (reduceMotion.matches) {
     video.removeAttribute("autoplay");
     video.pause();
   } else {
     video.play().catch(() => {}); // some browsers need the explicit call even with autoplay
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) video.play().catch(() => {});
-      else video.pause();
-    }).observe(video);
+    if (hero) {
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }).observe(hero);
+    }
   }
 }
 
 /* ---------- Header + hero scroll ---------- */
 const header = document.querySelector(".site-header");
-const hero = document.querySelector(".hero");
 let ticking = false;
 
 function onScroll() {

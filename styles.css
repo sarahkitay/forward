@@ -29,7 +29,6 @@
   --step-3: clamp(1.75rem, 1.3rem + 1.6vw, 2.441rem);
   --step-4: clamp(2.2rem, 1.4rem + 3vw, 3.815rem);
   --step-hero: clamp(2.6rem, 1rem + 5.6vw, 6.5rem);
-  --step-drift: clamp(4rem, 1rem + 9vw, 10rem);
 
   /* Space (8px base) */
   --space-1: 0.5rem;
@@ -150,31 +149,33 @@ a { color: inherit; }
   .brand-name { display: none; }
 }
 
-/* ---------- Hero ---------- */
-.hero {
-  position: relative;
-  min-height: 100svh;
-  display: grid;
-  align-items: end;
-  overflow: hidden;
-  color: var(--white);
+/* ---------- Fixed video backdrop (sections scroll over it) ---------- */
+.page-bg {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
   background: var(--ink) url("assets/hero-poster.jpg") center / cover no-repeat;
-  isolation: isolate;
+}
+.page-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: rgba(12, 34, 56, 0.42);
 }
 .hero-video {
-  position: absolute; inset: 0; z-index: -2;
   width: 100%; height: 100%; object-fit: cover;
 }
-/* Flat tint for legibility, then a fade into the next section. Functional, not decorative. */
-.hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background:
-    linear-gradient(to bottom, rgba(12, 34, 56, 0) 55%, rgba(12, 34, 56, 0.85) 100%),
-    rgba(12, 34, 56, 0.42);
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  background: transparent;
 }
 
 .hero-content {
-  padding-block: 8rem calc(var(--step-drift) + clamp(2.5rem, 2vw + 1.5rem, 4rem));
+  padding-block: 6rem;
+  text-align: center;
   /* JS sets --scroll (0→1) as the hero scrolls away; copy rises a little slower than the page */
   transform: translate3d(0, calc(var(--scroll, 0) * -12vh), 0);
   opacity: calc(1 - var(--scroll, 0) * 1.4);
@@ -188,71 +189,19 @@ a { color: inherit; }
 }
 .hero-title {
   font-size: var(--step-hero);
-  font-weight: 200;
+  font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 0.98;
 }
 .hero-title .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .hero-title .line > span { display: inline-block; }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-6); margin-top: var(--space-6); }
-
-.button {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 3rem; padding: 0 1.5rem;
-  font-family: var(--font-display); font-weight: 500; font-size: 1rem; letter-spacing: 0.02em;
-  text-decoration: none; border-radius: 999px;
-  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
-}
-/* Hero phone: same face and weight as the h1, so the number reads as part of the headline */
-.hero-phone {
-  font-family: var(--font-display); font-weight: 200;
-  font-size: clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem); letter-spacing: 0.04em; line-height: 1.1;
-  color: var(--white); text-decoration: none;
-  padding-bottom: 0.2rem;
-  background: linear-gradient(var(--glint), var(--glint)) 0 100% / 100% 1px no-repeat;
-  transition: background-size 0.4s var(--ease-out), color 0.25s;
-}
-.hero-phone:hover { color: var(--glint); }
-/* Secondary action is plain text with an underline that draws in: lighter than a second box */
-.button-text {
-  padding-inline: 0.25rem; border-radius: 0; color: var(--white);
-  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.7rem) / 100% 1px no-repeat;
-  transition: background-size 0.35s var(--ease-out), color 0.25s;
-}
-.button-text:hover { color: var(--glint); }
-
-/* The drifting values: the one big moving moment, outlined so the water shows through */
-.drift {
-  position: absolute; left: 0; right: 0; bottom: clamp(0.75rem, 2vw, 1.75rem); z-index: 0;
-  overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-          mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-}
-.drift-track {
-  display: flex; width: max-content;
-  animation: drift 70s linear infinite;
-}
-.drift-track span {
-  font-family: var(--font-display); font-weight: 800;
-  font-size: var(--step-drift); line-height: 1;
-  text-transform: uppercase; letter-spacing: 0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(242, 245, 248, 0.6);
-  padding-right: 0.45em;
-  white-space: nowrap;
-}
-.drift-track span:nth-child(even) { -webkit-text-stroke-color: rgba(201, 216, 236, 0.35); }
-@keyframes drift { to { transform: translate3d(-50%, 0, 0); } }
-
 
 /* Page-load sequence (only when motion is allowed; JS adds .is-ready) */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hero-kicker,
-  .js .hero-actions { opacity: 0; transform: translateY(1rem); }
+  .js .hero-kicker { opacity: 0; transform: translateY(1rem); }
   .js .hero-title .line > span { transform: translateY(105%); }
 
-  .is-ready .hero-kicker,
-  .is-ready .hero-actions {
+  .is-ready .hero-kicker {
     opacity: 1; transform: none;
     transition: opacity 1s var(--ease-out), transform 1s var(--ease-out);
   }
@@ -261,11 +210,15 @@ a { color: inherit; }
     transition: transform 1.2s var(--ease-out);
   }
   .is-ready .hero-title .line:nth-child(2) > span { transition-delay: 0.12s; }
-  .is-ready .hero-actions { transition-delay: 0.4s; }
 }
 
 /* ---------- Sections (shared) ---------- */
-.section { padding-block: var(--section-y); }
+/* Opaque surfaces so content slides over the fixed video */
+.section {
+  position: relative; z-index: 1;
+  padding-block: var(--section-y);
+  background: var(--foam);
+}
 .section-dark { background: var(--ink); color: var(--white); }
 .section-white { background: var(--white); }
 
@@ -279,24 +232,6 @@ a { color: inherit; }
   color: var(--slate);
 }
 .section-dark .section-intro { color: var(--mist); }
-
-/* ---------- About statement ---------- */
-.statement {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--space-8);
-  align-items: end;
-}
-.statement-quote {
-  font-family: var(--font-text);
-  font-weight: 300;
-  font-size: var(--step-4);
-  line-height: 1.22;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-.statement-body { font-size: var(--step-1); font-weight: 300; line-height: 1.7; color: var(--slate); max-width: 30rem; }
-@media (max-width: 860px) { .statement { grid-template-columns: 1fr; gap: var(--space-4); } }
 
 /* ---------- Services (accordion) ---------- */
 .services {
@@ -436,7 +371,10 @@ html:not(.js) .service-panel { grid-template-rows: 1fr; }
 }
 
 /* ---------- Footer ---------- */
-.site-footer { background: var(--ink); color: var(--mist); border-top: 1px solid var(--rule-dark); }
+.site-footer {
+  position: relative; z-index: 1;
+  background: var(--ink); color: var(--mist); border-top: 1px solid var(--rule-dark);
+}
 .footer-inner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
   padding-block: var(--space-4);
@@ -447,7 +385,6 @@ html:not(.js) .service-panel { grid-template-rows: 1fr; }
 /* ---------- Reduced motion: stop everything that moves on its own ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .drift-track { animation: none; }
   .hero-content { transform: none; opacity: 1; }
   .service-panel { transition: none; }
 }

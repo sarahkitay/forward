@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-11T21:14:14.463Z",
+        "reason": "Intentional type scale: body at 1rem, hero display at clamp(2.6rem–6.5rem) via --step-hero; detector false-positive on marketing page with fluid clamps."
+      }
+    ]
+  }
+}
